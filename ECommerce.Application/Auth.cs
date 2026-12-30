@@ -23,9 +23,25 @@ public class LoginRequest
     public string Password { get; set; } = "";
 }
 
+public class RefreshRequest
+{
+    [Required]
+    public string RefreshToken { get; set; } = "";
+}
+
+public record AuthResult(string AccessToken, int ExpiresIn, string RefreshToken, string Role);
+
 public interface ISecurityService
 {
     string HashPassword(string password);
     bool VerifyPassword(string password, string hash);
     string CreateAccessToken(User user);
+    string CreateRefreshToken();
+    string HashToken(string token);
+}
+
+public interface IRefreshTokenRepository
+{
+    Task AddAsync(long userId, string tokenHash, DateTimeOffset expiresAt);
+    Task<long?> RevokeAsync(string tokenHash);
 }
