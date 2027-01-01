@@ -1,0 +1,114 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ECommerce</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 360px;
+            margin: 40px auto;
+            padding: 0 16px;
+        }
+
+        input, button {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+
+        #thongBao {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Cửa hàng ECommerce</h1>
+    <p id="thongBao"></p>
+
+    <h2>Đăng nhập</h2>
+    <form id="formDangNhap">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Mật khẩu" required>
+        <button>Đăng nhập</button>
+    </form>
+
+    <h2>Đăng ký</h2>
+    <form id="formDangKy">
+        <input name="fullName" placeholder="Họ tên" required>
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Mật khẩu (từ 8 ký tự)" minlength="8" required>
+        <button>Đăng ký</button>
+    </form>
+
+    <h2>Tài khoản của tôi</h2>
+    <button data-api="/api/test/me">Xem thông tin</button>
+    <button data-api="/api/test/admin">Khu quản trị</button>
+    <button data-api="/api/test/tech">Khu kỹ thuật</button>
+    <button id="nutDangXuat">Đăng xuất</button>
+
+    <script>
+        const thongBao = document.getElementById("thongBao");
+
+        function xuLy(idForm, duongDan, khiThanhCong) {
+            document.getElementById(idForm).addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const duLieu = Object.fromEntries(new FormData(e.target));
+                try {
+                    const res = await fetch(duongDan, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(duLieu)
+                    });
+                    const kq = await res.json();
+                    if (res.ok) khiThanhCong(kq);
+                    else thongBao.textContent = kq.message || "Dữ liệu không hợp lệ";
+                } catch {
+                    thongBao.textContent = "Không kết nối được máy chủ";
+                }
+            });
+        }
+
+        xuLy("formDangNhap", "/api/auth/login", (kq) => {
+            sessionStorage.setItem("accessToken", kq.accessToken);
+            sessionStorage.setItem("refreshToken", kq.refreshToken);
+            thongBao.textContent = "Đăng nhập thành công. Vai trò: " + kq.role;
+        });
+
+        xuLy("formDangKy", "/api/auth/register", (kq) => {
+            thongBao.textContent = kq.message;
+        });
+
+        document.querySelectorAll("[data-api]").forEach((nut) => {
+            nut.addEventListener("click", async () => {
+                const res = await fetch(nut.dataset.api, {
+                    headers: { Authorization: "Bearer " + sessionStorage.getItem("accessToken") }
+                });
+                if (res.status === 401) thongBao.textContent = "Bạn chưa đăng nhập hoặc phiên đã hết hạn";
+                else if (res.status === 403) thongBao.textContent = "Bạn không có quyền";
+                else {
+                    const kq = await res.json();
+                    thongBao.textContent = kq.message || kq.email + " - " + kq.role;
+                }
+            });
+        });
+
+        document.getElementById("nutDangXuat").addEventListener("click", async () => {
+            const refreshToken = sessionStorage.getItem("refreshToken");
+            if (!refreshToken) {
+                thongBao.textContent = "Bạn chưa đăng nhập";
+                return;
+            }
+            await fetch("/api/auth/logout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ refreshToken })
+            });
+            sessionStorage.clear();
+            thongBao.textContent = "Đã đăng xuất";
+        });
+    </script>
+</body>
+</html>
