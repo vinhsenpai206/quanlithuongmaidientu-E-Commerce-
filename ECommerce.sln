@@ -11,6 +11,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.Infrastructure", 
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ECommerce.Api", "ECommerce.Api\ECommerce.Api.csproj", "{29A43F9B-8EDF-4B20-80FB-53F277E52E08}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "API (Controller)", "API (Controller)", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BLL - Nghiep vu", "BLL - Nghiep vu", "{A3F170DF-312B-426E-BBD1-81B88F259315}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "DAL - Du lieu", "DAL - Du lieu", "{21AD2673-40D8-4542-9DBB-02977F55C725}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Thuc the (Entity)", "Thuc the (Entity)", "{B08276BC-6461-490E-8FE5-FFCE3CBB3E82}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -72,6 +80,12 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{21278DAE-A8AC-446F-A562-51F300F9AF0A} = {B08276BC-6461-490E-8FE5-FFCE3CBB3E82}
+		{2CEDC68A-C5B6-4415-BAF1-C644A726026E} = {A3F170DF-312B-426E-BBD1-81B88F259315}
+		{C62B9F37-9D6B-49AF-B683-E610F2B6FD16} = {21AD2673-40D8-4542-9DBB-02977F55C725}
+		{29A43F9B-8EDF-4B20-80FB-53F277E52E08} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {59B82ED3-B3E4-4FCD-B6A2-ED9D9EB25643}

@@ -1,4 +1,7 @@
-﻿using Microsoft.Data.SqlClient;
+﻿using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Data.SqlClient;
+using Microsoft.IdentityModel.Tokens;
 using ECommerce.Application;
 using ECommerce.Infrastructure;
 
@@ -18,6 +21,38 @@ builder.Services.AddSingleton<ISecurityService>(_ => new SecurityService(
     builder.Configuration["Jwt:Audience"]!));
 builder.Services.AddScoped<AuthService>();
 
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
+            RoleClaimType = "role",
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+        options.Events = new JwtBearerEvents
+        {
+            // Đăng xuất hoặc khóa tài khoản thì token cũ hết hiệu lực
+            OnTokenValidated = async context =>
+            {
+                var users = context.HttpContext.RequestServices.GetRequiredService<IUserRepository>();
+                var id = context.Principal?.FindFirst("sub")?.Value;
+                var user = long.TryParse(id, out var userId) ? await users.GetByIdAsync(userId) : null;
+
+                if (user is null || !user.IsActive ||
+                    context.Principal?.FindFirst("ver")?.Value != user.TokenVersion.ToString())
+                {
+                    context.Fail("Token đã hết hiệu lực");
+                }
+            }
+        };
+    });
+builder.Services.AddAuthorization();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -28,6 +63,7 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 

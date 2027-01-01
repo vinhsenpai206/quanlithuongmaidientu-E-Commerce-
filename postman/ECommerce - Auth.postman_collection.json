@@ -14,7 +14,7 @@
         "header": [],
         "body": {
           "mode": "raw",
-          "raw": "{ \"email\": \"admin@shop.test\", \"password\": \"matkhau123\" }",
+          "raw": "{ \"email\": \"vinh@shop.test\", \"password\": \"matkhau123\" }",
           "options": {
             "raw": {
               "language": "json"
@@ -96,6 +96,43 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "4. Quan tri",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{auth_secret_16y2}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/test/admin",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "test",
+            "admin"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_secret_16y2",
+      "secret": true
     }
   ]
 }
