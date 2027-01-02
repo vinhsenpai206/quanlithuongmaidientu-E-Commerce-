@@ -793,6 +793,215 @@
         }
       },
       "response": []
+    },
+    {
+      "name": "19. Them bien the",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"sku\", \"TEST-\" + Date.now());",
+              "pm.sendRequest({",
+              "    url: \"http://localhost:5000/api/auth/login\",",
+              "    method: \"POST\",",
+              "    header: { \"Content-Type\": \"application/json\" },",
+              "    body: { mode: \"raw\", raw: JSON.stringify({ email: \"admin@shop.test\", password: \"matkhau123\" }) }",
+              "}, (err, res) => pm.collectionVariables.set(\"adminToken\", res.json().accessToken));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Thêm biến thể 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"variantId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"sku\": \"{{sku}}\", \"size\": \"512GB\", \"color\": \"Bac\", \"price\": 6990000, \"quantity\": 10 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/products/1/variants",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "products",
+            "1",
+            "variants"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "20. Nhap kho",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Nhập kho 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Tồn kho là 15\", () => pm.expect(pm.response.json().quantity).to.eql(15));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"quantity\": 5 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/variants/{{variantId}}/stock",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "variants",
+            "{{variantId}}",
+            "stock"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "21. Trung SKU",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Trùng SKU trả 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{adminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"sku\": \"{{sku}}\", \"size\": \"512GB\", \"color\": \"Bac\", \"price\": 6990000, \"quantity\": 10 }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:5000/api/products/1/variants",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "products",
+            "1",
+            "variants"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "22. Kiem tra ton kho",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Biến thể mới có 15 sản phẩm\", () => {",
+              "    const id = Number(pm.collectionVariables.get(\"variantId\"));",
+              "    const v = pm.response.json().variants.find(x => x.id === id);",
+              "    pm.expect(v.available).to.eql(15);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/api/products/1",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "api",
+            "products",
+            "1"
+          ]
+        }
+      },
+      "response": []
     }
   ],
   "variable": [
@@ -826,6 +1035,14 @@
     },
     {
       "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "sku",
+      "value": ""
+    },
+    {
+      "key": "variantId",
       "value": ""
     }
   ]
