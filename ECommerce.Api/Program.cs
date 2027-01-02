@@ -15,6 +15,7 @@ builder.Services.AddProblemDetails();
 var dbConnection = builder.Configuration.GetConnectionString("DefaultConnection")!;
 builder.Services.AddScoped<IUserRepository>(_ => new UserRepository(dbConnection));
 builder.Services.AddScoped<IRefreshTokenRepository>(_ => new RefreshTokenRepository(dbConnection));
+builder.Services.AddScoped<IProductRepository>(_ => new ProductRepository(dbConnection));
 builder.Services.AddSingleton<ISecurityService>(_ => new SecurityService(
     builder.Configuration["Jwt:Key"]!,
     builder.Configuration["Jwt:Issuer"]!,
